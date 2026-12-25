@@ -1,0 +1,10 @@
+{
+  "name": "live-map",
+  "version": "0.1.0",
+  "description": "One live map of what moves and changes around Snohomish County, Washington, from free public data.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.js", "test": "node --test" }
+}
