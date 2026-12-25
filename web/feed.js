@@ -21,8 +21,8 @@ const open = f => fetch(tape + f).then(r => { if (!r.ok) throw Error(f); return 
 async function reel() { const [about, set, p] = await Promise.all(['about.json', 'things.json', 'plan.json'].map(open)); end = about.now; info.sources = about.sources; info.plan = p; info.ok = true; info.heard = Date.now(); for (const r of set) things.set(r.id, r); for (const f of ears) f({ newPlan: true }); }
 const unroll = o => { if (o.data) return bytes(o.data); const b = bytes(o.runs), out = new Uint8Array(o.size); let at = 0; for (let i = 0; i < b.length; i += 2) { out.fill(b[i + 1], at, at + b[i] + 1); at += b[i] + 1; } return out; }; // long runs of the same number, written as how many and which
 /** Map tiles from the tape. A tile that is not on it is an error, so the map keeps stretching the coarser one. */
-const blocks = new Map(); export async function tapeTile(kind, z, x, y) {
-  if (kind === 'land') { const r = await fetch(`${tape}land/${z}-${x}-${y}.png`); if (!r.ok) throw Error('404'); return r.arrayBuffer(); } const n = z > 12 ? 2 : 4, k = `ground/${z}-${Math.floor(x / n)}-${Math.floor(y / n)}.json`; if (!blocks.has(k)) blocks.set(k, open(k).catch(() => ({}))); const b = (await blocks.get(k))[x + '-' + y]; if (!b) throw Error('404'); return bytes(b).buffer;
+const blocks = new Map(), blockOf = (kind, z) => kind === 'land' ? (z > 9 ? 2 : 4) : z > 12 ? 2 : 4; export async function tapeTile(kind, z, x, y) {
+  const n = blockOf(kind, z), k = `${kind}/${z}-${Math.floor(x / n)}-${Math.floor(y / n)}.json`; if (!blocks.has(k)) blocks.set(k, open(k).catch(() => ({}))); const b = (await blocks.get(k))[x + '-' + y]; if (!b) throw Error('404'); return bytes(b).buffer;
 }
 
 export async function start() {
